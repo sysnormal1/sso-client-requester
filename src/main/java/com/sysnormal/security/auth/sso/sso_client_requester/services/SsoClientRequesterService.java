@@ -116,6 +116,7 @@ public class SsoClientRequesterService {
         return result;
     }
     public String getToken() throws Exception {
+        requireDefaultCredentials();
         return getToken(this.ssoProperties.getDefaultEmail(), this.ssoProperties.getDefaultPassword(), null);
     }
     public String getToken(String email, String password) throws Exception {
@@ -192,13 +193,21 @@ public class SsoClientRequesterService {
         return result;
     }
     public DefaultDataSwap loginOnSso() {
+        requireDefaultCredentials();
         return loginOnSso(this.ssoProperties.getDefaultEmail(), this.ssoProperties.getDefaultPassword(), null);
     }
     public DefaultDataSwap loginOnSso(String email, String password) {
         return loginOnSso(email, password, null);
     }
     public DefaultDataSwap loginOnSso(Long domainId) {
+        requireDefaultCredentials();
         return loginOnSso(this.ssoProperties.getDefaultEmail(), this.ssoProperties.getDefaultPassword(), domainId);
+    }
+
+    private void requireDefaultCredentials() {
+        if (!StringUtils.hasText(ssoProperties.getDefaultEmail()) || !StringUtils.hasText(ssoProperties.getDefaultPassword())) {
+            throw new IllegalStateException("configure sso.default-email e sso.default-password para usar o login da conta de servico");
+        }
     }
 
     public DefaultDataSwap refreshTokenOnSso(String refreshToken) {
